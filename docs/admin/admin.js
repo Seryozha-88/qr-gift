@@ -73,7 +73,14 @@ async function request(url, options = {}) {
   }
   const response = await fetch(url, { ...options, headers });
   if (!response.ok) {
-    throw await apiError(response);
+    const error = await apiError(response);
+    // The form stays filled in behind the sign-in screen, so nothing typed is lost
+    if (error.status === 401 && !$('app').hidden) {
+      clearToken();
+      token = null;
+      showSignIn(error.message);
+    }
+    throw error;
   }
   return response;
 }
